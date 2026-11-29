@@ -147,9 +147,9 @@ export default function AdminPage() {
                 value={search}
                 onChange={(e) => dispatch(setSearch(e.target.value))}
               />
-              <button className="border border-gray-200 rounded-lg px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 transition-colors">
+              {/* <button className="border border-gray-200 rounded-lg px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 transition-colors">
                 Export
-              </button>
+              </button> */}
             </>
           )}
 
