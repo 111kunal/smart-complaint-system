@@ -23,13 +23,13 @@ export default function NewComplaintModal({ onClose, onSubmit }) {
       <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
 
         {/* Header */}
-        <div className="flex items-center justify-between px-7 pt-6 pb-4 border-b border-gray-100">
+        <div className="flex items-center justify-between px-5 sm:px-7 pt-6 pb-4 border-b border-gray-100">
           <h2 className="text-xl font-extrabold text-gray-900">File a New Complaint</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
         </div>
 
         {/* Body */}
-        <form onSubmit={handleSubmit(onSubmit)} className="px-7 py-5 flex flex-col gap-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="px-5 sm:px-7 py-5 flex flex-col gap-4">
 
           {/* Title */}
           <div>

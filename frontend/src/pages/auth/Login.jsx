@@ -42,9 +42,9 @@ function Login() {
 };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="min-h-screen flex flex-col items-center justify-center bg-gray-100">
+    <form onSubmit={handleSubmit(onSubmit)} className="min-h-screen flex flex-col items-center justify-center bg-gray-100 px-4">
       
-      <div className="bg-white p-8 rounded-2xl shadow-md w-full max-w-md relative">
+      <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-md w-full max-w-md relative">
         {/* close button */}
         {/* <button className=' text-gray-400 hover:text-gray-800 text-2xl hover:cursor-pointer absolute top-1 right-3.5' onClick={()=>navigate("/")}>x</button> */}
         <h2 className='text-center font-semibold text-2xl text-gray-800 mb-6'>ResolveIQ</h2>

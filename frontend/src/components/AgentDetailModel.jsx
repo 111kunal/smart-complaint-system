@@ -33,18 +33,18 @@ export default function AgentDetailModal({ agent, complaints, onClose }) {
       className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl">
-        <div className="flex items-center justify-between px-7 pt-6 pb-4 border-b border-gray-100">
-          <div>
+      <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto shadow-2xl">
+        <div className="flex items-center justify-between gap-3 px-5 sm:px-7 pt-6 pb-4 border-b border-gray-100">
+          <div className="min-w-0">
             <h2 className="text-xl font-extrabold text-gray-900">{agent.name}</h2>
-            <p className="text-sm text-gray-400">{agent.email}</p>
+            <p className="text-sm text-gray-400 break-all">{agent.email}</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-2xl leading-none">
             &times;
           </button>
         </div>
 
-        <div className="px-7 py-6">
+        <div className="px-5 sm:px-7 py-6">
           <div className="flex items-baseline gap-2 mb-4">
             <span className="text-3xl font-extrabold text-gray-900">{total}</span>
             <span className="text-sm font-semibold text-gray-400">

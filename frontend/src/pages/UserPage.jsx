@@ -20,6 +20,8 @@ import MetricCard from "../components/MetricCard";
 import NewComplaintModal from "../components/NewComplaintModal";
 import DetailPanel from "../components/DetailPanel";
 import ConfirmDialog from "../components/ConfirmDialog";
+import Sidebar, { MenuButton } from "../components/Sidebar";
+import ComplaintCard from "../components/ComplaintCard";
 
 export default function UserPage() {
   
@@ -41,6 +43,7 @@ export default function UserPage() {
   // complaint waiting for the user to confirm closing it (null = dialog hidden)
   const [confirmClose, setConfirmClose] = useState(null);
   const [closing, setClosing] = useState(false);
+  const [navOpen, setNavOpen] = useState(false); // mobile sidebar drawer
 
   const handleConfirmClose = async () => {
     setClosing(true);
@@ -80,35 +83,43 @@ export default function UserPage() {
   // ── Nav───────────────────────────────────────────────────────
   const mainNav = [{ icon: "⬛", label: "Dashboard" }];
 
+  // Close button / closed label, shared by the desktop table and the mobile cards
+  const renderAction = (c) =>
+    c.status === "Closed" ? (
+      <span className="text-xs font-semibold text-gray-400">🔒 Closed</span>
+    ) : (
+      <button
+        onClick={(e) => { e.stopPropagation(); setConfirmClose(c); }}
+        className="border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
+      >
+        Close
+      </button>
+    );
+
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans">
 
       {/* ── Sidebar ─────────────────────────────────────────────────────────── */}
-      <aside className="w-60 bg-slate-900 flex flex-col py-6 sticky top-0 h-screen shrink-0">
-        <div className="px-6 pb-5 border-b border-slate-700">
-          <div className="text-lg font-bold text-slate-100 tracking-tight">ResolveIQ</div>
-          <div className="text-xs text-slate-500 mt-0.5">Complaint Management</div>
-        </div>
-        <nav className="px-3 mt-5 flex-1">
+      <Sidebar subtitle="Complaint Management" open={navOpen} onClose={() => setNavOpen(false)}>
           <p className="text-xs font-bold text-slate-500 uppercase tracking-widest px-3 mb-2">Main</p>
           {mainNav.map((item) => (
             <NavItem key={item.label} {...item} active />
           ))}
-        </nav>
-      </aside>
+      </Sidebar>
 
       {/* ── Main area ──────────────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 min-w-0 flex flex-col">
 
         {/* Topbar */}
-        <header className="bg-white border-b border-gray-200 px-7 py-4 flex items-center gap-3 sticky top-0 z-30">
+        <header className="bg-white border-b border-gray-200 px-4 md:px-7 py-3 md:py-4 flex flex-wrap items-center gap-3 sticky top-0 z-30">
+          <MenuButton onClick={() => setNavOpen(true)} />
           <div className="flex-1">
             <h1 className="text-lg font-bold text-gray-900">Dashboard</h1>
           </div>
 
           {/* Search — dispatch setSearch on every keystroke */}
           <input
-            className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 outline-none focus:border-indigo-400 w-56"
+            className="order-last sm:order-0 w-full sm:w-56 border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 outline-none focus:border-indigo-400"
             placeholder="🔍  Search complaints…"
             value={search}
             onChange={(e) => dispatch(setSearch(e.target.value))}
@@ -121,13 +132,13 @@ export default function UserPage() {
           {/* Open modal — dispatch setShowModal(true) */}
           <button
             onClick={() => dispatch(setShowModal(true))}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+            className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-3 sm:px-4 py-2 rounded-lg transition-colors whitespace-nowrap"
           >
-            + New Complaint
+            + New<span className="hidden sm:inline"> Complaint</span>
           </button>
 
           <button
-            className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+            className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-3 sm:px-4 py-2 rounded-lg transition-colors"
             onClick={() =>{
               localStorage.removeItem('token');
               localStorage.removeItem('user');
@@ -138,7 +149,7 @@ export default function UserPage() {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-7 overflow-y-auto">
+        <main className="flex-1 p-4 md:p-7">
 
           {/* Success banner */}
           {successMsg && (
@@ -148,7 +159,7 @@ export default function UserPage() {
           )}
 
           {/* Metric cards */}
-          <div className="grid grid-cols-4 gap-4 mb-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
             <MetricCard label="Total Complaints" value={complaints.length} borderColor="border-indigo-500" sub="All time" />
             <MetricCard label="Open"             value={openCount}         borderColor="border-red-400"    sub="Needs attention" />
             <MetricCard label="In Progress"      value={inProgressCount}   borderColor="border-yellow-400" sub="Being handled" />
@@ -166,12 +177,12 @@ export default function UserPage() {
             </div>
 
             {/* Filter tabs */}
-            <div className="flex gap-1 px-5 py-3 border-b border-gray-100">
+            <div className="flex gap-1 px-4 md:px-5 py-3 border-b border-gray-100 overflow-x-auto">
               {["All", ...FILTER_STATUSES].map((s) => (
                 <button
                   key={s}
                   onClick={() => dispatch(setStatusFilter(s))}
-                  className={`px-4 py-1.5 rounded-full text-sm transition-all font-medium
+                  className={`shrink-0 whitespace-nowrap px-4 py-1.5 rounded-full text-sm transition-all font-medium
                     ${statusFilter === s
                       ? "bg-indigo-100 text-indigo-700 font-bold"
                       : "text-gray-500 hover:bg-gray-100"
@@ -182,8 +193,25 @@ export default function UserPage() {
               ))}
             </div>
 
-            {/* Table */}
-            <div className="overflow-x-auto">
+            {/* Mobile: card list */}
+            <div className="md:hidden">
+              {filtered.length === 0 && (
+                <p className="text-center text-gray-400 py-12 text-sm">No complaints found.</p>
+              )}
+              {filtered.map((c) => (
+                <ComplaintCard
+                  key={c._id}
+                  complaint={c}
+                  selected={selected?._id === c._id}
+                  onClick={() => dispatch(setSelected(c))}
+                  showAgent
+                  actions={renderAction(c)}
+                />
+              ))}
+            </div>
+
+            {/* Desktop: table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-gray-100">
@@ -233,18 +261,7 @@ export default function UserPage() {
                       <td className="px-5 py-4 text-xs text-gray-400">
                         {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}
                       </td>
-                      <td className="px-5 py-4">
-                        {c.status === "Closed" ? (
-                          <span className="text-xs font-semibold text-gray-400">🔒 Closed</span>
-                        ) : (
-                          <button
-                            onClick={(e) => { e.stopPropagation(); setConfirmClose(c); }}
-                            className="border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
-                          >
-                            Close
-                          </button>
-                        )}
-                      </td>
+                      <td className="px-5 py-4">{renderAction(c)}</td>
                       <td className="px-5 py-4">
                         <button
                           onClick={(e) => { e.stopPropagation(); dispatch(setSelected(c)); }}

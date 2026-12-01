@@ -22,6 +22,8 @@ import MetricCard from "../components/MetricCard";
 import DetailPanel from "../components/DetailPanel";
 import AgentsView from "../components/AgentsView";
 import ConfirmDialog from "../components/ConfirmDialog";
+import Sidebar, { MenuButton } from "../components/Sidebar";
+import ComplaintCard from "../components/ComplaintCard";
 
 export default function AdminPage() {
   const dispatch = useDispatch();
@@ -40,6 +42,7 @@ export default function AdminPage() {
   const agentlist = useSelector((state)=>state.agents.list);
 
   const [activeNav, setActiveNav] = useState("dashboard");
+  const [navOpen, setNavOpen] = useState(false); // mobile sidebar drawer
 
   // pending confirmation: { type: "close" | "reopen" | "delete", complaint } (null = hidden)
   const [confirm, setConfirm] = useState(null);
@@ -90,16 +93,38 @@ export default function AdminPage() {
   const mainNav = [{ id: "dashboard", icon: "⬛", label: "Dashboard" }];
   const adminNav = [{ id: "agents", icon: "👥", label: "Agents" }];
 
+  // Close / Reopen / Delete buttons, shared by the desktop table and the mobile cards
+  const renderActions = (c) => (
+    <>
+      {c.status === "Closed" ? (
+        <button
+          onClick={(e) => { e.stopPropagation(); setConfirm({ type: "reopen", complaint: c }); }}
+          title="Undo close and restore the previous status"
+          className="border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
+        >
+          ↺ Reopen
+        </button>
+      ) : (
+        <button
+          onClick={(e) => { e.stopPropagation(); setConfirm({ type: "close", complaint: c }); }}
+          className="border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
+        >
+          Close
+        </button>
+      )}
+      <button
+        onClick={(e) => { e.stopPropagation(); setConfirm({ type: "delete", complaint: c }); }}
+        className="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
+      >
+        Delete
+      </button>
+    </>
+  );
+
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans">
       {/* ── Sidebar ───────────────────────────────────────────────── */}
-      <aside className="w-60 bg-slate-900 flex flex-col py-6 sticky top-0 h-screen shrink-0">
-        <div className="px-6 pb-5 border-b border-slate-700">
-          <div className="text-lg font-bold text-slate-100 tracking-tight">ResolveIQ</div>
-          <div className="text-xs text-slate-500 mt-0.5">Complaint Management</div>
-        </div>
-
-        <nav className="px-3 mt-5 flex-1">
+      <Sidebar subtitle="Complaint Management" open={navOpen} onClose={() => setNavOpen(false)}>
           <p className="text-xs font-bold text-slate-500 uppercase tracking-widest px-3 mb-2">Main</p>
           {mainNav.map((item) => (
             <NavItem
@@ -125,13 +150,13 @@ export default function AdminPage() {
               }}
             />
           ))}
-        </nav>
-      </aside>
+      </Sidebar>
 
       {/* ── Main area ─────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 min-w-0 flex flex-col">
         {/* Topbar */}
-        <header className="bg-white border-b border-gray-200 px-7 py-4 flex items-center gap-3 sticky top-0 z-30">
+        <header className="bg-white border-b border-gray-200 px-4 md:px-7 py-3 md:py-4 flex flex-wrap items-center gap-3 sticky top-0 z-30">
+          <MenuButton onClick={() => setNavOpen(true)} />
           <div className="flex-1">
             <h1 className="text-lg font-bold text-gray-900">
               {activeNav === "agents" ? "Agents" : "Dashboard"}
@@ -142,7 +167,7 @@ export default function AdminPage() {
           {activeNav === "dashboard" && (
             <>
               <input
-                className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 outline-none focus:border-indigo-400 w-56"
+                className="order-last sm:order-0 w-full sm:w-56 border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 outline-none focus:border-indigo-400"
                 placeholder="🔍  Search complaints…"
                 value={search}
                 onChange={(e) => dispatch(setSearch(e.target.value))}
@@ -165,7 +190,7 @@ export default function AdminPage() {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-7 overflow-y-auto">
+        <main className="flex-1 p-4 md:p-7">
           {/* ── AGENTS VIEW ──────────────────────────────────────── */}
           {activeNav === "agents" && <AgentsView />}
 
@@ -180,7 +205,7 @@ export default function AdminPage() {
               )}
 
               {/* Metric cards */}
-              <div className="grid grid-cols-4 gap-4 mb-6">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
                 <MetricCard label="Total Complaints" value={complaints.length} borderColor="border-indigo-500" sub="All time" />
                 <MetricCard label="Open" value={openCount} borderColor="border-red-400" sub="Needs attention" />
                 <MetricCard label="In Progress" value={inProgressCount} borderColor="border-yellow-400" sub="Being handled" />
@@ -196,12 +221,12 @@ export default function AdminPage() {
                 </div>
 
                 {/* Filter tabs */}
-                <div className="flex gap-1 px-5 py-3 border-b border-gray-100">
+                <div className="flex gap-1 px-4 md:px-5 py-3 border-b border-gray-100 overflow-x-auto">
                   {["All", ...FILTER_STATUSES].map((s) => (
                     <button
                       key={s}
                       onClick={() => dispatch(setStatusFilter(s))}
-                      className={`px-4 py-1.5 rounded-full text-sm transition-all font-medium
+                      className={`shrink-0 whitespace-nowrap px-4 py-1.5 rounded-full text-sm transition-all font-medium
                         ${statusFilter === s
                           ? "bg-indigo-100 text-indigo-700 font-bold"
                           : "text-gray-500 hover:bg-gray-100"
@@ -212,8 +237,26 @@ export default function AdminPage() {
                   ))}
                 </div>
 
-                {/* Table */}
-                <div className="overflow-x-auto">
+                {/* Mobile: card list */}
+                <div className="md:hidden">
+                  {filtered.length === 0 && (
+                    <p className="text-center text-gray-400 py-12 text-sm">No complaints found.</p>
+                  )}
+                  {filtered.map((c) => (
+                    <ComplaintCard
+                      key={c._id}
+                      complaint={c}
+                      selected={selected?._id === c._id}
+                      onClick={() => dispatch(setSelected(c))}
+                      showSubmitter
+                      showAgent
+                      actions={renderActions(c)}
+                    />
+                  ))}
+                </div>
+
+                {/* Desktop: table */}
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-gray-100">
@@ -267,30 +310,7 @@ export default function AdminPage() {
                             {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}
                           </td>
                           <td className="px-5 py-4">
-                            <div className="flex items-center gap-2">
-                              {c.status === "Closed" ? (
-                                <button
-                                  onClick={(e) => { e.stopPropagation(); setConfirm({ type: "reopen", complaint: c }); }}
-                                  title="Undo close and restore the previous status"
-                                  className="border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
-                                >
-                                  ↺ Reopen
-                                </button>
-                              ) : (
-                                <button
-                                  onClick={(e) => { e.stopPropagation(); setConfirm({ type: "close", complaint: c }); }}
-                                  className="border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
-                                >
-                                  Close
-                                </button>
-                              )}
-                              <button
-                                onClick={(e) => { e.stopPropagation(); setConfirm({ type: "delete", complaint: c }); }}
-                                className="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
-                              >
-                                Delete
-                              </button>
-                            </div>
+                            <div className="flex items-center gap-2">{renderActions(c)}</div>
                           </td>
                           <td className="px-5 py-4">
                             <button

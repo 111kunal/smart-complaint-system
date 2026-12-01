@@ -6,13 +6,13 @@ export default function DetailPanel({ complaint, onClose, onStatusChange, onAssi
   const isClosed = complaint.status === "Closed";
 
   return (
-    <div className="fixed top-0 right-0 w-96 h-screen bg-white border-l border-gray-200 z-40 overflow-y-auto shadow-2xl">
+    <div className="fixed top-0 right-0 w-full sm:w-96 h-dvh bg-white border-l border-gray-200 z-40 overflow-y-auto shadow-2xl">
 
       {/* Header */}
-      <div className="px-6 pt-5 pb-4 border-b border-gray-100">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-bold text-indigo-600 tracking-wider">{complaint._id}</span>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+      <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-gray-100">
+        <div className="flex items-center justify-between gap-3 mb-2">
+          <span className="text-xs font-bold text-indigo-600 tracking-wider truncate">{complaint._id}</span>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-2xl leading-none p-1 -m-1" aria-label="Close">&times;</button>
         </div>
         <h3 className="text-base font-bold text-gray-900 leading-snug">{complaint.title}</h3>
         <div className="flex gap-2 mt-3 flex-wrap">
@@ -26,7 +26,7 @@ export default function DetailPanel({ complaint, onClose, onStatusChange, onAssi
       </div>
 
       {/* Body */}
-      <div className="px-6 py-5 flex flex-col gap-5">
+      <div className="px-5 sm:px-6 py-5 flex flex-col gap-5">
 
         {/* Description */}
         <div>
